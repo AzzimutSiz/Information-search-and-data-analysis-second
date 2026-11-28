@@ -1,0 +1,67 @@
+{
+  "uid": "java-metrics-hw3",
+  "title": "ДЗ №3 · Метрики Java-приложения",
+  "tags": ["java", "telegraf", "victoriametrics"],
+  "description": "Текущая длина очереди и накопленная сумма приращений по каждому коду ошибки.",
+  "schemaVersion": 41,
+  "editable": false,
+  "time": { "from": "now-2m", "to": "now" },
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Длина очереди",
+      "description": "Каждое измерение заменяет предыдущее значение.",
+      "datasource": { "type": "prometheus", "uid": "homework-victoriametrics" },
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 10 },
+      "targets": [
+        { "refId": "A", "expr": "homework_queue_depth", "legendFormat": "Задач в очереди", "format": "time_series", "range": true }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "fixed", "fixedColor": "light-blue" },
+          "decimals": 0,
+          "custom": { "lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 14 }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Накопленные ошибки по кодам",
+      "description": "Положительное приращение поднимает линию соответствующего кода, отрицательное опускает её.",
+      "datasource": { "type": "prometheus", "uid": "homework-victoriametrics" },
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 10 },
+      "targets": [
+        { "refId": "A", "expr": "homework_errors", "legendFormat": "{{code}}", "format": "time_series", "range": true }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "palette-classic" },
+          "decimals": 0,
+          "custom": { "lineInterpolation": "stepAfter", "lineWidth": 2, "fillOpacity": 0 }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Текущее значение по каждому коду",
+      "datasource": { "type": "prometheus", "uid": "homework-victoriametrics" },
+      "gridPos": { "x": 0, "y": 10, "w": 24, "h": 4 },
+      "targets": [
+        { "refId": "A", "expr": "homework_errors", "legendFormat": "{{code}}", "format": "time_series", "instant": true, "range": false }
+      ],
+      "fieldConfig": { "defaults": { "decimals": 0 }, "overrides": [] },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "values": false, "fields": "" },
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    }
+  ]
+}
